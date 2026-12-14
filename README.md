@@ -20,3 +20,24 @@
 - **Confiabilidad limitada:** El 28% de las peticiones fallan con `HTTP 500` (`RuntimeException: Database connection timeout` en `CatalogResource.java:49`) al no existir reintentos ni mecanismos de respaldo.
 - **Latencia sin acotar:** Las respuestas exitosas bajo congestión alcanzan ~3.00 segundos por ausencia de `@Timeout`.
 - **Sin degradación controlada:** No se registran respuestas `DEGRADED_CACHE` al carecer de `@Fallback` y `@CircuitBreaker`.
+
+---
+
+## Laboratorio 1.2: Resiliencia en `catalog-service`
+
+### Patrones implementados (`CatalogResource.java`)
+1. `@Timeout(800)`: Cancela consultas congestionadas (>800 ms) evitando bloqueos de 3000 ms.
+2. `@Retry(maxRetries = 2, delay = 150)`: Ejecuta hasta 2 reintentos ante fallos transitorios.
+3. `@CircuitBreaker(requestVolumeThreshold = 10, failureRatio = 0.7, delay = 5000)`: Abre el circuito tras ≥70% de fallos en una ventana de 10 peticiones y rechaza llamadas durante 5 segundos.
+4. `@Fallback(fallbackMethod = "getCatalogFallback")`: Devuelve respuestas `HTTP 200` con estado `DEGRADED_CACHE`.
+
+### Comparativa: Lab 1.1 (Línea base) vs Lab 1.2 (Con resiliencia)
+| Métrica | Lab 1.1 (Sin patrones) | Lab 1.2 (Con patrones) | Variación |
+| :--- | :---: | :---: | :--- |
+| Solicitudes totales | 200 | 200 | Misma carga de prueba |
+| HTTP 200 `SUCCESS` | 144 (72.00%) | 20 (10.00%) | -62.00% |
+| HTTP 200 `DEGRADED_CACHE` | 0 (0.00%) | 180 (90.00%) | +180 respuestas salvadas por `@Fallback` |
+| Errores `HTTP 500` | 56 (28.00%) | 0 (0.00%) | -56 errores expuestos |
+| Disponibilidad observada | `0.7200` (72.00%) | `1.0000` (100.00%) | `+0.2800` (`+28.00%`) |
+| Latencia promedio (`time_total`) | `0.6493 s` | `0.3677 s` | -43.37% |
+| Latencia máxima (`time_total`) | `3.0063 s` | `1.4653 s` | -51.26% |
