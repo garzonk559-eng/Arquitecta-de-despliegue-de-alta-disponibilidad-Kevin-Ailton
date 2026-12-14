@@ -59,3 +59,15 @@
 - **Control Plane (`kube-system`):** Verificación de `etcd`, `kube-apiserver`, `kube-scheduler`, `kube-controller-manager`, `kube-proxy`, `coredns` y `kindnet`.
 - **Ciclo de vida declarativo (`demo-deployment.yaml`):** Despliegue de 2 réplicas de `kevingc555/catalog-service:1.0.0` y trazabilidad de eventos (`Deployment` → `ReplicaSet` → `Pods`).
 - **Red plana CNI:** Comunicación directa punto a punto (`HTTP 200` en `/health`) entre Pods mediante sus IPs `10.244.0.x` sin NAT.
+
+---
+
+## Laboratorio 2.2: Despliegue Multiservicios, Health Probes y Rolling Updates (`unidad-2/`)
+- **Microservicios:** `catalog-service` (1 réplica) + `inventory-service` (`kevingc555/inventory-service:1.0.0`, 2 réplicas).
+- **Resiliencia:** Sondas `/health/started`, `/health/ready`, `/health/live`, autocuración mediante `ReplicaSet` y actualizaciones sin downtime (`maxSurge: 1`, `maxUnavailable: 0`).
+
+---
+
+## Laboratorio 2.3: Configuración Externa y Autoescalamiento HPA (`unidad-2/`)
+- **Externalización:** `ConfigMap` (`inventory-config`) y `Secret` (`inventory-secrets`) inyectados como variables de entorno.
+- **Autoescalamiento:** `Metrics Server` + `HorizontalPodAutoscaler` (`inventory-hpa`, escalado de 2 a 6 réplicas al superar 50% de CPU).
