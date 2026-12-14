@@ -50,3 +50,12 @@
 - **Imagen publicada:** `kevingc555/catalog-service:1.0.0`
 - **Deployment (`k8s/01-deployment.yaml`):** 1 réplica con `readinessProbe` (`/ready`, cada 5 s) y `livenessProbe` (`/live`, cada 10 s).
 - **Service (`k8s/02-service.yaml`):** `ClusterIP` en puerto `8080`.
+
+---
+
+## Laboratorio 2.1: Inspección de Arquitectura y Red Plana en Kubernetes
+
+### Evidencias y recursos validados
+- **Control Plane (`kube-system`):** Verificación de `etcd`, `kube-apiserver`, `kube-scheduler`, `kube-controller-manager`, `kube-proxy`, `coredns` y `kindnet`.
+- **Ciclo de vida declarativo (`demo-deployment.yaml`):** Despliegue de 2 réplicas de `kevingc555/catalog-service:1.0.0` y trazabilidad de eventos (`Deployment` → `ReplicaSet` → `Pods`).
+- **Red plana CNI:** Comunicación directa punto a punto (`HTTP 200` en `/health`) entre Pods mediante sus IPs `10.244.0.x` sin NAT.
