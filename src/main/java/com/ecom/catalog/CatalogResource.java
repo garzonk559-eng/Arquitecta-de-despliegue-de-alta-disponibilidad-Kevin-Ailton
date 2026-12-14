@@ -7,6 +7,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.util.Random;
 import java.util.logging.Logger;
+import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
 import org.eclipse.microprofile.faulttolerance.Fallback;
 import org.eclipse.microprofile.faulttolerance.Retry;
 import org.eclipse.microprofile.faulttolerance.Timeout;
@@ -24,6 +25,7 @@ public class CatalogResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Timeout(800)
     @Retry(maxRetries = 2, delay = 150)
+    @CircuitBreaker(requestVolumeThreshold = 10, failureRatio = 0.7, delay = 5000)
     @Fallback(fallbackMethod = "getCatalogFallback")
     public Response getProducts() throws InterruptedException {
         try {
