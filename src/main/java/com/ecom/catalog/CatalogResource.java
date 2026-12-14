@@ -7,6 +7,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.util.Random;
 import java.util.logging.Logger;
+import org.eclipse.microprofile.faulttolerance.Fallback;
 import org.eclipse.microprofile.faulttolerance.Retry;
 import org.eclipse.microprofile.faulttolerance.Timeout;
 
@@ -23,6 +24,7 @@ public class CatalogResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Timeout(800)
     @Retry(maxRetries = 2, delay = 150)
+    @Fallback(fallbackMethod = "getCatalogFallback")
     public Response getProducts() throws InterruptedException {
         try {
             ATTEMPT_COUNT.set(ATTEMPT_COUNT.get() + 1);
@@ -59,11 +61,16 @@ public class CatalogResource {
             return Response.ok("{\"status\":\"SUCCESS\",\"data\":[\"Product A\",\"Product B\",\"Product C\"]}").build();
 
         } finally {
-            if (ATTEMPT_COUNT.get() >= 3) {
-                ATTEMPT_COUNT.set(0);
-                SHOULD_FAIL_FIRST_ATTEMPTS.set(false);
-            }
+            // El reseteo ocurre en getCatalogFallback() si falla, o antes del return si tiene éxito
         }
+    }
+
+    public Response getCatalogFallback() {
+        int failedAttempts = ATTEMPT_COUNT.get();
+        LOG.info("Fallback activado: Se agotaron todos los " + failedAttempts + " intentos. Sirviendo datos desde caché.");
+        ATTEMPT_COUNT.set(0);
+        SHOULD_FAIL_FIRST_ATTEMPTS.set(false);
+        return Response.ok("{\"status\":\"DEGRADED_CACHE\",\"data\":[\"Cached Product A\",\"Cached Product B\"]}").build();
     }
 
     @GET
