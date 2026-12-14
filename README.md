@@ -41,3 +41,12 @@
 | Disponibilidad observada | `0.7200` (72.00%) | `1.0000` (100.00%) | `+0.2800` (`+28.00%`) |
 | Latencia promedio (`time_total`) | `0.6493 s` | `0.3677 s` | -43.37% |
 | Latencia máxima (`time_total`) | `3.0063 s` | `1.4653 s` | -51.26% |
+
+---
+
+## Laboratorio 1.3: De Docker a Kubernetes Local
+
+### Artefactos y despliegue declarativo
+- **Imagen publicada:** `kevingc555/catalog-service:1.0.0`
+- **Deployment (`k8s/01-deployment.yaml`):** 1 réplica con `readinessProbe` (`/ready`, cada 5 s) y `livenessProbe` (`/live`, cada 10 s).
+- **Service (`k8s/02-service.yaml`):** `ClusterIP` en puerto `8080`.
